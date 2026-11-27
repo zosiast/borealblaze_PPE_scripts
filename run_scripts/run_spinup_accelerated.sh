@@ -1,5 +1,7 @@
 #!/bin/bash
 
+module load Python/3.12.3-GCCcore-13.3.0 
+
 export COMPSET='I2000Clm60FatesCrujraRs'
 export RES=f19_g17
 export MACH='betzy'
@@ -20,20 +22,26 @@ for exp in $exprmts; do
 
     export CIME_HASH=`git log -n 1 --pretty=%h`
     export NorESM_CTSM_HASH=`(cd ../..;git log -n 1 --pretty=%h)`
-    export FATES_HASH=`(cd src/fates;git log -n 1 --pretty=%h)`
+    export FATES_HASH=`(cd ../src/fates;git log -n 1 --pretty=%h)`
     export GIT_HASH=N${NorESM_CTSM_HASH}-F${FATES_HASH}	
     export CASE_NAME=${CASEROOT}/${TAG}.`date +"%Y-%m-%d"`
 
 
-    # REMOVE EXISTING CASE DIRECTORY IF PRESENT 
-    rm -rf ${CASE_NAME}
+    # REMOVE EXISTING CASE DIRECTORY IF PRESENT
+    if [[ -d "$workpath$casename" ]]
+         then
+         echo "$workpath$casename already exists, deleting it"
+         rm -rf ${CASE_NAME}
+    fi
 
     # CREATE THE CASE
+    echo "making case: ${CASE_NAME}"
+
     ./create_newcase --case=${CASE_NAME} --res=${RES} --compset=${COMPSET} --mach=${MACH} --project=${PROJECT} --run-unsupported
     
-    echo ./create_newcase --case=${CASE_NAME} --res=${RES} --compset=${COMPSET} --mach=${MACH} --project=${PROJECT} --run-unsupported
-
     cd ${CASE_NAME}
+
+    echo "xml changes"
 
     ./xmlchange STOP_N=25
     ./xmlchange STOP_OPTION=nyears
@@ -61,14 +69,27 @@ for exp in $exprmts; do
     #./xmlchange ROOTPE_ATM=0
     #./xmlchange ROOTPE_LND=256
 
-    ./xmlchange RUNDIR=${CASE_NAME}/run
+    #./xmlchange RUNDIR=${CASE_NAME}/run
     #./xmlchange EXEROOT=${CASE_NAME}/bld
+    
+    echo "updating user_nl_clm"
 
     cat >>  user_nl_clm <<EOF
 
-#need these for f19 2000
-fluh_timeseries='/cluster/work/users/jessica/wiemip_misc/LUH2_2023_steadystate_0.9x1.25_c260622.nc' # how land use changes
-flandusepftdat='/cluster/work/users/jessica/wiemip_misc/fates_landuse_pft_surfdata_0.9x1.25_c260515.nc' # how pfts change by land use
+use_fates_sp=.false.
+use_fates_nocomp=.true.
+use_fates_fixed_biogeog=.true.
+do_transient_lakes = .false.
+do_transient_urban = .false.
+fates_stomatal_model='medlyn2011'
+fates_spitfire_mode=4
+fates_lu_transition_logic = 1
+use_fates_luh=.true.
+use_fates_lupft=.true.
+fates_harvest_mode='luhdata_area'
+use_fates_potentialveg=.false.
+fluh_timeseries='/cluster/projects/nn9188k/zofias/inputdata/BorealBlaze/PPE_2000/LUH3_2000_steadystate_f19_c261126.nc'
+flandusepftdat='/cluster/projects/nn9188k/zofias/inputdata/BorealBlaze/PPE_2000/fates_landuse_pft_surfdata_f19_1850_c261127.nc'
 EOF
 
     ./case.setup
