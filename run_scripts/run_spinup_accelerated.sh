@@ -61,13 +61,12 @@ for exp in $exprmts; do
 
     ./xmlchange CLM_BLDNML_OPTS="-bgc fates -megan"
 
-    #Ask around whether anyone has optimised these for f19
-    #./xmlchange NTASKS_CPL=1536
-    #./xmlchange NTASKS_ATM=256
-    #./xmlchange NTASKS_LND=1536
-    #./xmlchange ROOTPE_CPL=256
-    #./xmlchange ROOTPE_ATM=0
-    #./xmlchange ROOTPE_LND=256
+    ./xmlchange NTASKS_CPL=1536
+    ./xmlchange NTASKS_ATM=256
+    ./xmlchange NTASKS_LND=1536
+    ./xmlchange ROOTPE_CPL=256
+    ./xmlchange ROOTPE_ATM=0
+    ./xmlchange ROOTPE_LND=256
 
     #./xmlchange RUNDIR=${CASE_NAME}/run
     #./xmlchange EXEROOT=${CASE_NAME}/bld
