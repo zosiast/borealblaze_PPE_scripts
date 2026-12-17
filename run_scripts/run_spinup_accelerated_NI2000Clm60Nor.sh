@@ -1,4 +1,5 @@
 #!/bin/bash
+#on branch noresm3_rel for ctsm
 
 module load Python/3.12.3-GCCcore-13.3.0 
 
@@ -9,7 +10,7 @@ export PROJECT='nn9188k'
 export USER='zofias'
 export workpath='/cluster/home/zofias'
 
-exprmts="spinup2" # space separated list
+exprmts="spinup_accelerated" # space separated list
 
 for exp in $exprmts; do
     
@@ -43,11 +44,11 @@ for exp in $exprmts; do
 
     echo "xml changes"
 
-    ./xmlchange STOP_N=25
+    ./xmlchange STOP_N=20
     ./xmlchange STOP_OPTION=nyears
-    ./xmlchange REST_N=25
+    ./xmlchange REST_N=20
     ./xmlchange REST_OPTION=nyears
-    #./xmlchange RESUBMIT=11
+    ./xmlchange RESUBMIT=9
     ./xmlchange DEBUG=FALSE
 
     ./xmlchange RUN_STARTDATE=2000-01-01
@@ -57,8 +58,8 @@ for exp in $exprmts; do
     ./xmlchange DATM_YR_END=2020 #or 2000?
     ./xmlchange DATM_YR_ALIGN=2000 # repeat year 2000 for timeslice?
 
-    ./xmlchange --subgroup case.run JOB_WALLCLOCK_TIME=24:00:00
-    ./xmlchange --subgroup case.st_archive JOB_WALLCLOCK_TIME=00:30:00
+    ./xmlchange --subgroup case.run JOB_WALLCLOCK_TIME=30:00:00
+    ./xmlchange --subgroup case.st_archive JOB_WALLCLOCK_TIME=00:50:00
 
     ./xmlchange CLM_BLDNML_OPTS="-bgc fates -megan"
 
